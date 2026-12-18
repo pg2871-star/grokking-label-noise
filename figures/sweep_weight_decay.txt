@@ -1,0 +1,6 @@
+wd	grokked	mean_grok_step	std	mean_max_test_acc
+0.0	0/3	not within 30000 steps	-	0.302
+0.1	0/3	not within 30000 steps	-	0.302
+0.3	3/3	23133	2735	1.000
+1.0	5/5	6040	1332	1.000
+3.0	3/3	3983	1090	1.000
