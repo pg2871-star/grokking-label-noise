@@ -34,10 +34,12 @@ print(f"loaded {len(runs)} random-split runs, {len(paired)} paired-split runs")
 
 
 def cfg(r, k):
+    """Config value k of run r (e.g. 'wd', 'frac', 'seed')."""
     return r["config"][k]
 
 
 def steps_trained(r):
+    """Number of steps the run actually trained (it may have stopped early after grokking)."""
     return r.get("steps_trained", r["log"]["step"][-1])
 
 
@@ -50,15 +52,18 @@ def reach_step(r, thresh):
 
 
 def grok_step(r):
+    """Step where test accuracy first reached 99%, or None."""
     return r["grok_step"]
 
 
 def gen_step(r):
+    """Step where test accuracy first reached 90% (the GEN threshold), or None."""
     return reach_step(r, GEN)
 
 
 _imported = {}
 def _grok_module():
+    """Import grok.py once, so older result files can be re-split to recover missing statistics."""
     if "grok" not in _imported:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import grok
@@ -81,6 +86,7 @@ def ceiling(r):
 
 
 def n_distinct(r):
+    """Number of distinct facts {a, b} in the training set, recomputed from the split if the file lacks it."""
     if "n_distinct_facts" in r:
         return r["n_distinct_facts"]
     g = _grok_module()
@@ -90,14 +96,17 @@ def n_distinct(r):
 
 
 def max_steps(rs):
+    """Longest training length among runs rs, used in the 'not within N steps' labels."""
     return max(steps_trained(r) for r in rs)
 
 
 def never_text(rs):
+    """Legend text for runs that never grokked within the training budget."""
     return f"x = not within {max_steps(rs) // 1000}k steps"
 
 
 def curve(r, ax, label=None, color=None):
+    """Plot train accuracy (dashed) and test accuracy (solid) of run r on axis ax."""
     L = r["log"]
     ax.plot(L["step"], L["train_acc"], color=color, ls="--", alpha=0.8)
     ax.plot(L["step"], L["test_acc"], color=color, label=label)
@@ -123,6 +132,7 @@ def point(ax, x, n_hit, n, m, s, color="C0", label=None, dx=6, dy=4):
 
 
 def fmt(v, nd=0):
+    """Format a number with nd decimals, or '-' when it is None."""
     return "-" if v is None else f"{v:.{nd}f}"
 
 
@@ -145,6 +155,7 @@ if base:
 
 # 2) Sweeps: grok step vs. one knob
 def sweep_plot(knob, fixed, fname, xlabel, xscale="linear"):
+    """Curves and grok step vs one hyperparameter (knob), over runs matching the fixed settings; writes fname.png and fname.txt."""
     groups = defaultdict(list)
     for r in runs:
         if all(cfg(r, k) == v for k, v in fixed.items()):
@@ -302,6 +313,7 @@ if paired:
 
 # ---------------- mechanism: what did the model learn? ----------------
 def has(r, key):
+    """True if run r logged at least one value for metric key."""
     return any(v is not None for v in r["log"].get(key, []))
 
 
@@ -336,6 +348,7 @@ def onset_step(r, thresh=None):
 
 
 def pick(rs, **kw):
+    """Runs in rs whose config matches every keyword, e.g. pick(rs, noise=0.2, wd=3.0)."""
     return [r for r in rs if all(cfg(r, k) == v for k, v in kw.items())]
 
 
@@ -414,6 +427,7 @@ levels = [n_ for n_ in [0.2, 0.3] if any(pick(runs, noise=n_, **arms[1][1]) + pi
 
 
 def smooth(v, w=10):
+    """Trailing moving average over w logged points, skipping None values."""
     v = np.array([np.nan if x is None else x for x in v], dtype=float)
     return np.array([np.nanmean(v[max(0, i - w + 1):i + 1]) for i in range(len(v))])
 
@@ -425,6 +439,7 @@ def unseen_best(r):
 
 
 def unseen_step(r, thresh=GEN):
+    """First step where smoothed accuracy on unseen pairs (no swapped twin in training) reaches thresh, or None."""
     for s_, a in zip(r["log"]["step"], smooth(r["log"]["test_acc_unseen"])):
         if a >= thresh:
             return s_

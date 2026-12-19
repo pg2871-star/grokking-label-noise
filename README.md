@@ -34,10 +34,19 @@ NYU CS-GY 6953 Deep Learning, Fall 2026, Project 3. Full write-up: [`report.pdf`
 5. **Mechanism:** what does the model learn, and can we see it coming before test accuracy moves? We track how the token embeddings spread over Fourier frequencies (Nanda et al., 2023).
 
 ## Setup
+Python 3.10 or newer. Tested with PyTorch 2.x on a Colab T4 GPU and on CPU.
 ```bash
-pip install torch matplotlib numpy pytest
+git clone https://github.com/pg2871-star/grokking-label-noise.git
+cd grokking-label-noise
+pip install -r requirements.txt
 python -m pytest -q          # data-split invariants (about 2 s on CPU)
 ```
+
+## Dataset
+There is nothing to download. `grok.py` generates the data: all 97 x 97 = 9,409 pairs (a, b)
+with label (a + b) mod 97, split into train and held-out sets by a fixed seed. The seed sets both
+the split and the model initialization, so every run in `results/` can be reproduced exactly from
+its config (up to GPU nondeterminism, see the report).
 
 ## Reproduce everything
 ```bash
@@ -71,6 +80,7 @@ python grok.py --frac 0.3 --wd 1.0 --noise 0.0 --seed 0
 | `tests/test_grok.py` | Unit tests for the data split, label noise, twin groups and Fourier metric. |
 | `results/`, `figures/` | Saved runs (one JSON each) and the figures/tables used in the report. |
 | `report.pdf` | The 8-page project report. |
+| `requirements.txt` | Python packages needed. |
 
 ## Hyperparameters (defaults)
 | | |

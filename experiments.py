@@ -24,11 +24,13 @@ MS_PER_STEP = 16.0                     # measured on a Colab T4 (incl. Fourier l
 
 
 def job(seed, need=None, **kw):
+    """One run: the base config with these overrides, its result-file name, and the metric it must have logged (need)."""
     cfg = dict(BASE, seed=seed, **kw)
     return {"name": run_name(cfg), "cfg": cfg, "need": need}
 
 
 def groups():
+    """Every run in the report, by group name. Bundles: core, extra, all."""
     g = {}
     # Studies 1 and 2 + paired split. Plain timing only, so old result files are fine.
     g["sweeps"] = ([job(s, wd=wd) for s in SEEDS for wd in [0.0, 0.1, 0.3, 1.0, 3.0]] +
@@ -57,6 +59,7 @@ def groups():
 
 
 def select(names):
+    """Jobs in the requested groups, without duplicates."""
     g = groups()
     jobs = {}
     for n in names:
@@ -85,6 +88,7 @@ def status(j, out):
 
 
 def command(j, out):
+    """Command line that runs grok.py for job j and writes its result to directory out."""
     c = j["cfg"]
     args = [sys.executable, os.path.join(HERE, "grok.py"), "--out", out]
     for k in ["p", "frac", "wd", "noise", "seed", "steps", "split", "val_frac"]:
@@ -93,6 +97,7 @@ def command(j, out):
 
 
 def run_one(j, out, logdir):
+    """Run one job, sending its output to logdir/<name>.log. Returns (job, exit code, seconds)."""
     t0 = time.time()
     with open(os.path.join(logdir, j["name"] + ".log"), "w") as f:
         rc = subprocess.run(command(j, out), stdout=f, stderr=subprocess.STDOUT, cwd=HERE).returncode
@@ -100,8 +105,9 @@ def run_one(j, out, logdir):
 
 
 def main():
+    """Command-line entry point: show what is done or missing, then run the missing jobs."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("groups", nargs="+", help="core, extra, all, or any of: sweeps noise rescue long seeds")
+    ap.add_argument("groups", nargs="+", help="core, extra, all, or any of: sweeps noise rescue long seeds val")
     ap.add_argument("--jobs", type=int, default=1,
                     help="runs at the same time. On a Colab T4 two jobs gave no speedup (each run is "
                          "limited by Python overhead on a shared CPU), and one job means a disconnect "

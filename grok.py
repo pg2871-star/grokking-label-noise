@@ -92,20 +92,25 @@ def split_stats(x_tr, x_te, p):
 
 # ---------------- model ----------------
 class Block(nn.Module):
+    """Pre-LayerNorm transformer block: self-attention then a 4x-wide GELU MLP, each with a residual connection."""
     def __init__(self, d, heads):
+        """d: model width, heads: number of attention heads."""
         super().__init__()
         self.ln1, self.ln2 = nn.LayerNorm(d), nn.LayerNorm(d)
         self.attn = nn.MultiheadAttention(d, heads, batch_first=True)
         self.mlp = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))
 
     def forward(self, x):
+        """x: (batch, seq, d) -> (batch, seq, d)."""
         h = self.ln1(x)
         x = x + self.attn(h, h, h, need_weights=False)[0]
         return x + self.mlp(self.ln2(x))
 
 
 class Transformer(nn.Module):
+    """Input is the 3-token sequence [a, b, '='] (token p is '='); output is logits over the p possible answers."""
     def __init__(self, p, d=128, heads=4, layers=1):
+        """p: modulus (vocabulary is 0..p-1 plus '='), d: width, heads: attention heads, layers: number of blocks."""
         super().__init__()
         self.tok = nn.Embedding(p + 1, d)
         self.pos = nn.Parameter(torch.randn(3, d) * 0.02)
@@ -114,6 +119,7 @@ class Transformer(nn.Module):
         self.out = nn.Linear(d, p)
 
     def forward(self, x):
+        """x: (batch, 3) token ids -> (batch, p) logits, read from the final '=' position."""
         h = self.tok(x) + self.pos
         for blk in self.blocks:
             h = blk(h)
@@ -131,6 +137,7 @@ def acc(pred, y, mask=None):
 
 
 def first_step(steps, accs, thresh):
+    """First logged step where accuracy reaches thresh, or None if it never does (None entries are skipped)."""
     for s, a in zip(steps, accs):
         if a is not None and a >= thresh:
             return s
@@ -173,6 +180,7 @@ def run_name(c):
 
 
 def main():
+    """Parse arguments, train one model, and save its config, summary and full logged curves as one JSON file."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--p", type=int, default=97)
     ap.add_argument("--frac", type=float, default=0.3, help="fraction of all pairs used for training")
