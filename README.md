@@ -3,6 +3,29 @@
 We train a small transformer on `(a + b) mod 97` and study **grokking**: the model first
 memorizes its training set, then much later suddenly generalizes to unseen pairs.
 
+NYU CS-GY 6953 Deep Learning, Fall 2026, Project 3. Full write-up: [`report.pdf`](report.pdf).
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pg2871-star/grokking-label-noise/blob/main/run_colab.ipynb)
+
+## Team
+| Member | Contributions |
+|---|---|
+| Prachee Gupta | Training and evaluation code; reproduced grokking; weight decay, data size and paired-split studies (report Sections 3 and 4) |
+| Shini Agarwal | Label noise, rescue and long-run studies; Fourier and per-twin analyses; experiment runner and unit tests (report Sections 5 to 7) |
+| Both | Research question, interpretation of results, writing the report |
+
+## Main results
+| Finding | Number |
+|---|---|
+| Baseline (30% data, weight decay 1) groks in every seed | 5/5 seeds, step 6,040 on average |
+| About 30% of "test accuracy" during memorization is a shortcut from a+b = b+a | unseen pairs stay near 0% until shortly before grokking |
+| Label noise: runs that reach 90% test accuracy | 0%: 5/5, 5%: 5/5, 10%: 4/5, 20%: 0/5, 30%: 0/5 |
+| The model memorizes the wrong labels even after it generalizes | 92 to 100% of corrupted training labels still fit at the end of every run |
+| Rescue at 20% noise (accuracy on unseen pairs) | baseline 1%, weight decay 3: 1%, 50% data: 80% |
+| Fourier structure appears before test accuracy moves | onset at step 2,220, 90% test accuracy at step 5,830 |
+
+![Label noise sweep](figures/sweep_label_noise.png)
+
 **Questions**
 1. How does weight decay affect whether and when the model groks? *(Study 1)*
 2. How does the amount of training data affect it? *(Study 2)*
@@ -23,11 +46,14 @@ bash run_all.sh all          # also 100k-step runs and seeds 3-4 (about 3.5 h mo
 python plot.py results figures   # re-make figures and tables only (seconds)
 ```
 `experiments.py` holds every run in the report, grouped (`sweeps`, `noise`, `rescue`, `long`,
-`seeds`; `core` and `extra` bundle them). It skips runs that are already done and re-runs result
+`seeds`, `val`; `core`, `extra` and `all` bundle them). It skips runs that are already done and re-runs result
 files from older code that lack a metric the group needs, so it is safe to stop and restart.
 `--jobs N` runs N at once, but on a Colab T4 two jobs gave no speedup (each run is limited by
 Python overhead, not the GPU), so the default is one. `python experiments.py all --dry` lists what
 would run with a time bound. Per-run logs go to `logs/`. On Colab, `run_colab.ipynb` does all of this.
+`results/` already holds every run used in the report, so `python plot.py results figures` rebuilds
+all figures and tables in seconds without a GPU, and `experiments.py` skips runs that are done.
+Delete `results/` to retrain from scratch.
 
 Single run:
 ```bash
@@ -44,6 +70,7 @@ python grok.py --frac 0.3 --wd 1.0 --noise 0.0 --seed 0
 | `run_colab.ipynb` | Runs everything on Google Colab and shows the figures. |
 | `tests/test_grok.py` | Unit tests for the data split, label noise, twin groups and Fourier metric. |
 | `results/`, `figures/` | Saved runs (one JSON each) and the figures/tables used in the report. |
+| `report.pdf` | The 8-page project report. |
 
 ## Hyperparameters (defaults)
 | | |
