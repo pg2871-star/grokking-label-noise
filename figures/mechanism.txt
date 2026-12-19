@@ -1,0 +1,7 @@
+condition	runs	final_top5_conc_mean	std	eff_num_freqs	best_test_acc	fourier_onset_step	steps_to_90%	lead_steps	onset_rule
+memorizing (wd 0)	3	0.119	0.001	47.8	0.302	-	-	-	memorizing-run max + 0.02
+grokked (wd 1)	5	0.563	0.046	14.0	1.000	2220	5830	3610	memorizing-run max + 0.02
+5% noise	5	0.370	0.021	31.9	0.981	2540	9460	6920	memorizing-run max + 0.02
+10% noise	5	0.260	0.036	41.1	0.819	2775	18238	15462	memorizing-run max + 0.02
+20% noise	5	0.149	0.011	47.1	0.235	-	-	-	memorizing-run max + 0.02
+30% noise	5	0.132	0.004	47.5	0.203	-	-	-	memorizing-run max + 0.02

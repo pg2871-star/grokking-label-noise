@@ -1,0 +1,3 @@
+wd	noise	frac	max_steps	reached_99%_test	mean_step	reached_90%_unseen	mean_step	best_test_acc	best_unseen_acc
+1.0	0.2	0.3	100000	0/2	-	0/2	-	0.237	0.010
+3.0	0.2	0.5	100000	0/2	-	0/2	-	0.841	0.819

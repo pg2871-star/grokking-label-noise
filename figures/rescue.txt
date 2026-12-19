@@ -1,0 +1,10 @@
+# accuracy here is on test pairs whose swapped twin is NOT in training (smoothed over 10 logs)
+noise	setting	reached_90%	mean_steps	best_unseen_acc	std	final_unseen_acc	noise_fitted	fourier_conc
+0.2	baseline (wd 1, 30% data)	0/5	not within 30000	0.011	0.001	0.004	0.996	0.149
+0.3	baseline (wd 1, 30% data)	0/5	not within 30000	0.011	0.001	0.004	0.983	0.132
+0.2	wd 3	0/3	not within 30000	0.010	0.001	0.003	0.998	0.139
+0.3	wd 3	0/3	not within 30000	0.010	0.001	0.003	0.999	0.130
+0.2	50% data	0/3	not within 30000	0.801	0.013	0.771	0.969	0.212
+0.3	50% data	0/3	not within 30000	0.174	0.087	0.169	0.975	0.184
+0.2	wd 3 + 50% data	0/3	not within 30000	0.646	0.085	0.639	0.980	0.211
+0.3	wd 3 + 50% data	0/3	not within 30000	0.013	0.001	0.007	0.992	0.152

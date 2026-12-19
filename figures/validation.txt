@@ -1,0 +1,9 @@
+# baseline (wd 1, 30% data) with 10% of all pairs held out as validation; grokking and early
+# stopping use validation accuracy; test accuracy is measured on the remaining pairs
+seed	n_val	n_test	grok_step_val	grok_step_test	final_val_acc	final_test_acc
+0	940	5647	6750	6800	1.000	1.000
+1	940	5647	9500	9500	1.000	1.000
+2	940	5647	5550	5550	1.000	1.000
+mean			7267	7283
+max |val - test| grok step difference: 50 steps
+same seeds without a validation split: mean grok step 6767
